@@ -77,6 +77,14 @@ class Inventario:
         self.guardar()
         return True
 
+    def cambiar_precio(self, pid, precio):
+        producto = self.productos.get(pid)
+        if producto is None:
+            return False
+        producto.precio = precio
+        self.guardar()
+        return True
+
     def salida_stock(self, pid, cantidad, motivo="Retiro de inventario"):
         producto = self.productos.get(pid)
         if producto is None or cantidad > producto.stock:
@@ -270,11 +278,12 @@ def main():
         print("2) Agregar producto")
         print("3) Ingresar stock (entrada)")
         print("4) Quitar stock (salida)")
-        print("5) Eliminar producto")
-        print("6) Historial de movimientos")
-        print("7) Buscar producto (por ID o nombre)")
-        print("8) Importar productos desde Excel")
-        print("9) Exportar inventario a Excel")
+        print("5) Cambiar precio de producto")
+        print("6) Eliminar producto")
+        print("7) Historial de movimientos")
+        print("8) Buscar producto (por ID o nombre)")
+        print("9) Importar productos desde Excel")
+        print("10) Exportar inventario a Excel")
         print("0) Salir")
         opcion = input("Seleccione una opción: ").strip()
 
@@ -315,18 +324,30 @@ def main():
             mostrar_inventario(inv)
             if not inv.productos:
                 continue
+            pid = leer_entero("ID del producto: ")
+            if pid not in inv.productos:
+                print("No existe un producto con ese ID.")
+                continue
+            producto = inv.productos[pid]
+            nuevo = leer_decimal(f"Precio actual: {producto.precio:.2f}. Nuevo precio: ", 0)
+            inv.cambiar_precio(pid, nuevo)
+            print(f"Precio de '{producto.nombre}' actualizado a {nuevo:.2f}.")
+        elif opcion == "6":
+            mostrar_inventario(inv)
+            if not inv.productos:
+                continue
             pid = leer_entero("ID del producto a eliminar: ")
             if inv.eliminar_producto(pid):
                 print("Producto eliminado.")
             else:
                 print("No existe un producto con ese ID.")
-        elif opcion == "6":
-            mostrar_historial(inv)
         elif opcion == "7":
-            buscar_productos(inv)
+            mostrar_historial(inv)
         elif opcion == "8":
-            importar_excel(inv)
+            buscar_productos(inv)
         elif opcion == "9":
+            importar_excel(inv)
+        elif opcion == "10":
             exportar_excel(inv)
         elif opcion == "0":
             print("¡Hasta luego!")
